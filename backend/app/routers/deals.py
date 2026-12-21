@@ -26,6 +26,16 @@ STAGE_DEFAULT_PROB = {
 }
 
 
+@router.get("/stages")
+def get_deal_stages(current_user: dict = Depends(require_permission("deals:read"))):
+    return {
+        "stages": [
+            {"name": stage, "default_probability": prob}
+            for stage, prob in STAGE_DEFAULT_PROB.items()
+        ]
+    }
+
+
 @router.get("/forecast")
 def get_deals_forecast(
     current_user: dict = Depends(require_permission("deals:read")),
