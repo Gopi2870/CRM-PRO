@@ -178,3 +178,34 @@ def list_discovery_jobs(
     org_id = current_user["organization_id"]
     docs = list(db.discovery_jobs.find({"organization_id": org_id}).sort("created_at", DESCENDING).limit(20))
     return {"items": serialize_docs(docs)}
+
+
+@router.get("/export/csv")
+def export_discovered_businesses_csv(
+    current_user: dict = Depends(require_permission("discovery:read")),
+    db: Database = Depends(get_db),
+):
+    from fastapi.responses import StreamingResponse
+    org_id = current_user["organization_id"]
+    docs = list(db.business_records.find({"organization_id": org_id}).sort("created_at", DESCENDING))
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Business Name", "Category", "Industry", "Phone", "Email", "City", "State", "Source", "Status"])
+    for d in docs:
+        writer.writerow([
+            d.get("business_name", ""),
+            d.get("business_category", ""),
+            d.get("industry", ""),
+            d.get("phone", ""),
+            d.get("email", ""),
+            d.get("city", ""),
+            d.get("state", ""),
+            d.get("data_source", ""),
+            d.get("verification_status", ""),
+        ])
+    output.seek(0)
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=discovered_businesses.csv"},
+    )
