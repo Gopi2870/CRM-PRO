@@ -43,6 +43,19 @@ class TicketComment(BaseModel):
     is_internal: bool = True
 
 
+@router.get("/stats")
+def get_ticket_stats(
+    current_user: dict = Depends(require_permission("tickets:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    base = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    open_count = db.tickets.count_documents({**base, "status": "Open"})
+    in_progress = db.tickets.count_documents({**base, "status": "In Progress"})
+    resolved = db.tickets.count_documents({**base, "status": {"$in": ["Resolved", "Closed"]}})
+    return {"open": open_count, "in_progress": in_progress, "resolved": resolved}
+
+
 @router.get("")
 def list_tickets(
     status_filter: Optional[str] = Query(default=None, alias="status"),
