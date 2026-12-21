@@ -42,3 +42,12 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export async function checkBackendHealth(): Promise<boolean> {
+  try {
+    await axios.get('/health', { timeout: 3000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
