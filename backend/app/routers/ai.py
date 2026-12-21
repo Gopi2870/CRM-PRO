@@ -61,6 +61,17 @@ def list_ai_models(current_user: dict = Depends(require_permission("ai:use"))):
     }
 
 
+@router.get("/prompts")
+def list_prompt_templates(current_user: dict = Depends(require_permission("ai:use"))):
+    return {
+        "templates": [
+            {"id": "assistant", "name": "Business Assistant", "description": "Answer CRM queries from live org data"},
+            {"id": "email_generator", "name": "Follow-up Email", "description": "Draft personalized B2B follow-up emails"},
+            {"id": "call_report", "name": "Call Report Summary", "description": "Summarize call transcripts and objections"},
+        ]
+    }
+
+
 @router.post("/assistant")
 def ai_business_assistant(
     payload: AssistantQuery,
