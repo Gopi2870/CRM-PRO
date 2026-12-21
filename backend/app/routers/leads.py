@@ -314,6 +314,23 @@ def convert_lead(
     }
 
 
+@router.get("/{lead_id}/timeline")
+def get_lead_timeline(
+    lead_id: str,
+    current_user: dict = Depends(require_permission("leads:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(lead_id, "lead ID")
+    lead = db.leads.find_one({"_id": oid, "organization_id": org_id, "is_deleted": {"$ne": True}})
+    if not lead:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lead not found")
+
+    activities = list(db.activities.find({"organization_id": org_id, "entity_type": "lead", "entity_id": lead_id}).sort("created_at", DESCENDING))
+    calls = list(db.call_records.find({"organization_id": org_id, "lead_id": lead_id}).sort("created_at", DESCENDING))
+    return {"activities": serialize_docs(activities), "calls": serialize_docs(calls)}
+
+
 @router.delete("/{lead_id}")
 def delete_lead(
     lead_id: str,
