@@ -13,6 +13,18 @@ from app.utils.helpers import log_audit, parse_object_id, serialize_doc, seriali
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
 
+@router.get("/stats")
+def get_customer_stats(
+    current_user: dict = Depends(require_permission("customers:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    base = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    total = db.customers.count_documents(base)
+    active = db.customers.count_documents({**base, "status": "Active"})
+    return {"total": total, "active": active}
+
+
 @router.get("")
 def list_customers(
     search: Optional[str] = None,
