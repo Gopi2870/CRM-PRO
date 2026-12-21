@@ -12,3 +12,5 @@
 | PR 60 | Milestone 60 Tracker Update | `feature/pr-060-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/60 | Merged |
 | PR 61–74 | Customer Stats, Deals Forecast, Ticket Stats, Employee Perf, Activities, Notifications, Readiness | `feature/pr-061..074` | https://github.com/Gopi2870/CRM-PRO/pull/61 to #74 | Merged |
 | PR 75 | Milestone 75 Tracker Update | `feature/pr-075-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/75 | Merged |
+| PR 76–79 | Compliance Summary, AI Models, Integration Tests | `feature/pr-076..079` | https://github.com/Gopi2870/CRM-PRO/pull/76 to #79 | Merged |
+| PR 80 | Milestone 80 Tracker Update | `feature/pr-080-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/80 | Merged |
