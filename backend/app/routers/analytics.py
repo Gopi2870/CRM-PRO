@@ -102,3 +102,54 @@ def get_dashboard_metrics(
         "upcoming_tasks": serialize_docs(upcoming_tasks),
         "recent_activities": serialize_docs(recent_activities),
     }
+
+
+@router.get("/employees")
+def get_employee_analytics(
+    current_user: dict = Depends(require_permission("analytics:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    users = list(db.users.find({"organization_id": org_id}, {"full_name": 1, "role": 1}))
+    items = []
+    for u in users:
+        uid = str(u["_id"])
+        items.append({
+            "employee_id": uid,
+            "full_name": u.get("full_name"),
+            "role": u.get("role"),
+            "assigned_leads": db.leads.count_documents({"organization_id": org_id, "assigned_to": uid, "is_deleted": {"$ne": True}}),
+            "won_deals": db.deals.count_documents({"organization_id": org_id, "assigned_to": uid, "stage": "Won", "is_deleted": {"$ne": True}}),
+        })
+    return {"items": items}
+
+
+@router.get("/campaigns")
+def get_campaign_analytics(
+    current_user: dict = Depends(require_permission("analytics:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    camps = list(db.calling_campaigns.find({"organization_id": org_id}, {"name": 1, "status": 1}))
+    items = []
+    for c in camps:
+        cid = str(c["_id"])
+        items.append({
+            "campaign_id": cid,
+            "name": c.get("name"),
+            "status": c.get("status"),
+            "calls": db.call_records.count_documents({"organization_id": org_id, "campaign_id": cid}),
+        })
+    return {"items": items}
+
+
+@router.get("/discovery")
+def get_discovery_analytics(
+    current_user: dict = Depends(require_permission("analytics:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    total = db.business_records.count_documents({"organization_id": org_id})
+    verified = db.business_records.count_documents({"organization_id": org_id, "verification_status": "Verified"})
+    promoted = db.business_records.count_documents({"organization_id": org_id, "converted_to_lead": True})
+    return {"total_discovered": total, "verified": verified, "promoted_to_leads": promoted}
