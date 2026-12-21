@@ -12,6 +12,10 @@ class LeadCreate(BaseModel):
     status: str = Field(default="New")  # New, Contacted, Qualified, Proposal, Negotiation, Converted, Lost
     score: int = Field(default=0, ge=0, le=100)
     estimated_value: float = Field(default=0.0, ge=0)
+    priority: str = Field(default="Medium")
+    consent_status: str = Field(default="Pending")
+    calling_eligible: bool = False
+    next_follow_up_date: Optional[str] = None
     assigned_to: Optional[str] = None
     notes: Optional[str] = None
 
