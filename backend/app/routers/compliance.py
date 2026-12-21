@@ -111,3 +111,14 @@ def get_lead_consent_history(
     org_id = current_user["organization_id"]
     docs = list(db.consent_records.find({"organization_id": org_id, "lead_id": lead_id}).sort("created_at", DESCENDING))
     return {"items": serialize_docs(docs)}
+
+
+@router.get("/summary")
+def get_compliance_summary(
+    current_user: dict = Depends(require_permission("compliance:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    consents = db.consent_records.count_documents({"organization_id": org_id, "granted": True})
+    suppressed = db.suppression_lists.count_documents({"organization_id": org_id})
+    return {"granted_consents": consents, "suppressed_numbers": suppressed}
