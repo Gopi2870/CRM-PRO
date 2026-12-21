@@ -10,3 +10,5 @@
 | PR 41–50 | Follow-ups, Calling Queue, Discovery Sources, Campaign CRUD | `feature/pr-041..050` | https://github.com/Gopi2870/CRM-PRO/pull/41 to #50 | Merged |
 | PR 51–59 | Call Outcomes, Lead Sources, Overdue Tasks, Calling Stats, Reports Summary | `feature/pr-051..059` | https://github.com/Gopi2870/CRM-PRO/pull/51 to #59 | Merged |
 | PR 60 | Milestone 60 Tracker Update | `feature/pr-060-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/60 | Merged |
+| PR 61–74 | Customer Stats, Deals Forecast, Ticket Stats, Employee Perf, Activities, Notifications, Readiness | `feature/pr-061..074` | https://github.com/Gopi2870/CRM-PRO/pull/61 to #74 | Merged |
+| PR 75 | Milestone 75 Tracker Update | `feature/pr-075-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/75 | Merged |
