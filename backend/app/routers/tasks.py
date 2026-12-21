@@ -102,6 +102,27 @@ def create_task(
     return serialize_doc(db.tasks.find_one({"_id": res.inserted_id}))
 
 
+@router.post("/follow-up", status_code=status.HTTP_201_CREATED)
+def schedule_follow_up(
+    payload: TaskCreate,
+    current_user: dict = Depends(require_permission("tasks:create")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    if payload.related_id and payload.due_date:
+        existing = db.tasks.find_one({
+            "organization_id": org_id,
+            "related_id": payload.related_id,
+            "due_date": payload.due_date,
+            "status": {"$ne": "Completed"},
+            "is_deleted": {"$ne": True},
+        })
+        if existing:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A follow-up is already scheduled for this lead on that date")
+
+    return create_task(payload, current_user, db)
+
+
 @router.put("/{task_id}")
 def update_task(
     task_id: str,
