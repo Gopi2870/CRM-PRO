@@ -16,3 +16,5 @@
 | PR 80 | Milestone 80 Tracker Update | `feature/pr-080-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/80 | Merged |
 | PR 81–82 | CHANGELOG.md & CONTRIBUTING.md | `feature/pr-081..082` | https://github.com/Gopi2870/CRM-PRO/pull/81 to #82 | Merged |
 | PR 83 | Final Tracker Update | `feature/pr-083-tracker` | https://github.com/Gopi2870/CRM-PRO/pull/83 | Merged |
+| PR 84–89 | AI Prompts, Org Export, Deal Stages, Integration Tests | `feature/pr-084..089` | https://github.com/Gopi2870/CRM-PRO/pull/84 to #89 | Merged |
+| PR 90 | Milestone 90 Tracker Update | `feature/pr-090-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/90 | Merged |
