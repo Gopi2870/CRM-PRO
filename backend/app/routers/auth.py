@@ -177,6 +177,17 @@ def get_me(current_user: dict = Depends(get_current_user), db: Database = Depend
     }
 
 
+@router.get("/sessions")
+def list_active_sessions(current_user: dict = Depends(get_current_user), db: Database = Depends(get_db)):
+    sessions = list(
+        db.refresh_tokens.find(
+            {"user_id": current_user["id"], "revoked": False},
+            {"token_hash": 0},
+        )
+    )
+    return {"items": [serialize_doc(s) for s in sessions]}
+
+
 @router.post("/forgot-password")
 def forgot_password(payload: ForgotPasswordRequest, db: Database = Depends(get_db)):
     email = payload.email.lower().strip()
