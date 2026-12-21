@@ -125,6 +125,29 @@ def update_task(
     return serialize_doc(db.tasks.find_one({"_id": oid}))
 
 
+@router.post("/{task_id}/remind")
+def send_task_reminder(
+    task_id: str,
+    current_user: dict = Depends(require_permission("tasks:update")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(task_id, "task ID")
+    task = db.tasks.find_one({"_id": oid, "organization_id": org_id, "is_deleted": {"$ne": True}})
+    if not task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+
+    target_user = task.get("assigned_to") or current_user["id"]
+    create_notification(
+        db, org_id, target_user,
+        "Task Reminder",
+        f"Reminder: '{task.get('title')}' is due {task.get('due_date') or 'soon'}",
+        category="task",
+        link="/tasks",
+    )
+    return {"message": "Reminder notification sent"}
+
+
 @router.delete("/{task_id}")
 def delete_task(
     task_id: str,
