@@ -18,6 +18,20 @@ from app.utils.helpers import (
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 
+@router.get("/stats")
+def get_task_stats(
+    current_user: dict = Depends(require_permission("tasks:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    base = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    return {
+        "total": db.tasks.count_documents(base),
+        "completed": db.tasks.count_documents({**base, "status": "Completed"}),
+        "pending": db.tasks.count_documents({**base, "status": {"$ne": "Completed"}}),
+    }
+
+
 @router.get("/overdue")
 def list_overdue_tasks(
     current_user: dict = Depends(require_permission("tasks:read")),
