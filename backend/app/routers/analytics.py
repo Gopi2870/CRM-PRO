@@ -1,5 +1,7 @@
 from collections import defaultdict
-from fastapi import APIRouter, Depends
+from datetime import datetime
+from typing import Optional
+from fastapi import APIRouter, Depends, Query
 from pymongo import DESCENDING
 from pymongo.database import Database
 
@@ -11,11 +13,20 @@ router = APIRouter(prefix="/analytics", tags=["Analytics & Dashboard"])
 
 @router.get("/dashboard")
 def get_dashboard_metrics(
+    start_date: Optional[str] = Query(default=None),
+    end_date: Optional[str] = Query(default=None),
     current_user: dict = Depends(require_permission("analytics:read")),
     db: Database = Depends(get_db),
 ):
     org_id = current_user["organization_id"]
-    base_filter = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    base_filter: dict = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    if start_date or end_date:
+        date_q: dict = {}
+        if start_date:
+            date_q["$gte"] = datetime.fromisoformat(start_date)
+        if end_date:
+            date_q["$lte"] = datetime.fromisoformat(end_date)
+        base_filter["created_at"] = date_q
 
     total_customers = db.customers.count_documents(base_filter)
     total_businesses = db.business_records.count_documents({"organization_id": org_id})
