@@ -26,6 +26,26 @@ STAGE_DEFAULT_PROB = {
 }
 
 
+@router.get("/forecast")
+def get_deals_forecast(
+    current_user: dict = Depends(require_permission("deals:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    deals = list(db.deals.find({"organization_id": org_id, "is_deleted": {"$ne": True}}))
+    actual_won = sum(d.get("value", 0) for d in deals if d.get("stage") == "Won")
+    weighted_pipeline = sum(
+        d.get("value", 0) * (d.get("probability", 0) / 100.0)
+        for d in deals
+        if d.get("stage") not in ("Won", "Lost")
+    )
+    return {
+        "actual_won": round(actual_won, 2),
+        "weighted_pipeline": round(weighted_pipeline, 2),
+        "total_projected": round(actual_won + weighted_pipeline, 2),
+    }
+
+
 @router.get("")
 def list_deals(
     stage: Optional[str] = None,
