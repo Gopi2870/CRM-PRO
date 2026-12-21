@@ -100,3 +100,14 @@ def list_suppression(
     org_id = current_user["organization_id"]
     docs = list(db.suppression_lists.find({"organization_id": org_id}).sort("created_at", DESCENDING).limit(100))
     return {"items": serialize_docs(docs)}
+
+
+@router.get("/consent/{lead_id}")
+def get_lead_consent_history(
+    lead_id: str,
+    current_user: dict = Depends(require_permission("compliance:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    docs = list(db.consent_records.find({"organization_id": org_id, "lead_id": lead_id}).sort("created_at", DESCENDING))
+    return {"items": serialize_docs(docs)}
