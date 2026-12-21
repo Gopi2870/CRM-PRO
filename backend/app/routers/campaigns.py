@@ -92,3 +92,30 @@ def campaign_lifecycle_action(
     db.calling_campaigns.update_one({"_id": oid}, {"$set": {"status": new_status, "updated_at": now}})
     log_audit(db, org_id, current_user["id"], f"campaign_{action}", "campaign", campaign_id)
     return {"status": new_status, "queued_eligible_leads": queued_count}
+
+
+@router.get("/{campaign_id}/stats")
+def get_campaign_stats(
+    campaign_id: str,
+    current_user: dict = Depends(require_permission("campaigns:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(campaign_id, "campaign ID")
+    campaign = db.calling_campaigns.find_one({"_id": oid, "organization_id": org_id})
+    if not campaign:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Campaign not found")
+
+    queued = db.calling_queue.count_documents({"organization_id": org_id, "campaign_id": campaign_id, "status": "queued"})
+    total_calls = db.call_records.count_documents({"organization_id": org_id, "campaign_id": campaign_id})
+    completed = db.call_records.count_documents({"organization_id": org_id, "campaign_id": campaign_id, "status": "completed"})
+    failed = db.call_records.count_documents({"organization_id": org_id, "campaign_id": campaign_id, "status": {"$in": ["failed", "no-answer"]}})
+
+    return {
+        "campaign_id": campaign_id,
+        "status": campaign.get("status"),
+        "queued": queued,
+        "total_calls": total_calls,
+        "completed": completed,
+        "failed": failed,
+    }
