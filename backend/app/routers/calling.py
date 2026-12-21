@@ -113,6 +113,20 @@ def list_call_history(
     return {"items": serialize_docs(docs), "total": total, "page": page, "limit": limit}
 
 
+@router.get("/queue")
+def list_calling_queue(
+    campaign_id: Optional[str] = None,
+    current_user: dict = Depends(require_permission("calling:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    query: dict = {"organization_id": org_id}
+    if campaign_id:
+        query["campaign_id"] = campaign_id
+    docs = list(db.calling_queue.find(query).sort("created_at", DESCENDING).limit(100))
+    return {"items": serialize_docs(docs), "total": len(docs)}
+
+
 @router.get("/recordings")
 def list_recordings(
     current_user: dict = Depends(require_permission("recordings:read")),
