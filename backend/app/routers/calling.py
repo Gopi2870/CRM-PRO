@@ -141,6 +141,18 @@ def get_call_outcomes(
     return {"items": [{"outcome": r["_id"] or "Unknown", "count": r["count"]} for r in rows]}
 
 
+@router.get("/stats")
+def get_calling_stats(
+    current_user: dict = Depends(require_permission("calling:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    total = db.call_records.count_documents({"organization_id": org_id})
+    completed = db.call_records.count_documents({"organization_id": org_id, "status": "completed"})
+    failed = db.call_records.count_documents({"organization_id": org_id, "status": {"$in": ["failed", "no-answer"]}})
+    return {"total": total, "completed": completed, "failed": failed}
+
+
 @router.get("/recordings")
 def list_recordings(
     current_user: dict = Depends(require_permission("recordings:read")),
