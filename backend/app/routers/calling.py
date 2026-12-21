@@ -15,6 +15,7 @@ class OutboundCallRequest(BaseModel):
     lead_id: str
     campaign_id: Optional[str] = None
     script: str = Field(default="Hello, this is an AI assistant calling on behalf of our business.")
+    language: str = Field(default="en-IN")
     record_call: bool = True
 
 
