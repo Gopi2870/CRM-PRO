@@ -8,6 +8,19 @@ from app.utils.helpers import parse_object_id, serialize_docs
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 
+@router.get("/unread-count")
+def get_unread_count(
+    current_user: dict = Depends(get_current_user),
+    db: Database = Depends(get_db),
+):
+    count = db.notifications.count_documents({
+        "organization_id": current_user["organization_id"],
+        "user_id": current_user["id"],
+        "is_read": False,
+    })
+    return {"unread_count": count}
+
+
 @router.get("")
 def list_notifications(
     current_user: dict = Depends(get_current_user),
