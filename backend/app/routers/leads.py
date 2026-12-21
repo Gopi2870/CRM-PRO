@@ -130,6 +130,20 @@ def bulk_update_leads(
     return {"modified_count": result.modified_count}
 
 
+@router.get("/sources")
+def get_lead_sources(
+    current_user: dict = Depends(require_permission("leads:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    pipeline = [
+        {"$match": {"organization_id": org_id, "is_deleted": {"$ne": True}}},
+        {"$group": {"_id": "$source", "count": {"$sum": 1}}},
+    ]
+    rows = list(db.leads.aggregate(pipeline))
+    return {"items": [{"source": r["_id"] or "Unknown", "count": r["count"]} for r in rows]}
+
+
 @router.get("/export/csv")
 def export_leads_csv(
     current_user: dict = Depends(require_permission("leads:export")),
