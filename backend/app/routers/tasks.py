@@ -18,6 +18,14 @@ from app.utils.helpers import (
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 
+@router.get("/overdue")
+def list_overdue_tasks(
+    current_user: dict = Depends(require_permission("tasks:read")),
+    db: Database = Depends(get_db),
+):
+    return list_tasks(overdue_only=True, current_user=current_user, db=db)
+
+
 @router.get("")
 def list_tasks(
     status_filter: Optional[str] = Query(default=None, alias="status"),
