@@ -22,6 +22,18 @@ class CampaignCreate(BaseModel):
     concurrency_limit: int = Field(default=2, ge=1, le=20)
 
 
+@router.get("/summary")
+def get_campaigns_summary(
+    current_user: dict = Depends(require_permission("campaigns:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    return {
+        "total": db.calling_campaigns.count_documents({"organization_id": org_id}),
+        "running": db.calling_campaigns.count_documents({"organization_id": org_id, "status": "Running"}),
+    }
+
+
 @router.get("")
 def list_campaigns(
     current_user: dict = Depends(require_permission("campaigns:read")),
