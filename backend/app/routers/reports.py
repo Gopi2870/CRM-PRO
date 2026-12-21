@@ -13,6 +13,17 @@ from app.utils.helpers import parse_object_id, serialize_doc, serialize_docs, ut
 router = APIRouter(prefix="/reports", tags=["AI Call Reports"])
 
 
+@router.get("/calls/summary")
+def get_call_reports_summary(
+    current_user: dict = Depends(require_permission("reports:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    total = db.call_reports.count_documents({"organization_id": org_id})
+    interested = db.call_reports.count_documents({"organization_id": org_id, "outcome": "Interested"})
+    return {"total_reports": total, "interested_count": interested}
+
+
 @router.get("/calls")
 def list_call_reports(
     outcome: Optional[str] = None,
