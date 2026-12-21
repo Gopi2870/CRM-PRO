@@ -180,6 +180,16 @@ def list_discovery_jobs(
     return {"items": serialize_docs(docs)}
 
 
+@router.get("/sources")
+def list_discovery_sources(current_user: dict = Depends(require_permission("discovery:read"))):
+    return {
+        "sources": [
+            {"id": "csv_import", "name": "Authorized CSV Import", "status": "active"},
+            {"id": directory_adapter.provider_name, "name": "External Directory API", "status": "unconfigured"},
+        ]
+    }
+
+
 @router.get("/export/csv")
 def export_discovered_businesses_csv(
     current_user: dict = Depends(require_permission("discovery:read")),
