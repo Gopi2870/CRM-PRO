@@ -130,6 +130,20 @@ def bulk_update_leads(
     return {"modified_count": result.modified_count}
 
 
+@router.get("/stats")
+def get_lead_stats(
+    current_user: dict = Depends(require_permission("leads:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    base = {"organization_id": org_id, "is_deleted": {"$ne": True}}
+    return {
+        "total": db.leads.count_documents(base),
+        "eligible": db.leads.count_documents({**base, "calling_eligible": True}),
+        "converted": db.leads.count_documents({**base, "status": "Converted"}),
+    }
+
+
 @router.get("/sources")
 def get_lead_sources(
     current_user: dict = Depends(require_permission("leads:read")),
