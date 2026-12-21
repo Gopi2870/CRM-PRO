@@ -75,6 +75,10 @@ def create_lead(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid lead status")
 
     org_id = current_user["organization_id"]
+    if payload.email:
+        if db.leads.find_one({"organization_id": org_id, "email": payload.email.lower(), "is_deleted": {"$ne": True}}):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A lead with this email already exists")
+
     now = utc_now()
     doc = payload.model_dump()
     if doc.get("email"):
@@ -169,6 +173,10 @@ async def import_leads_csv(
     text = content.decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(text))
     org_id = current_user["organization_id"]
+    if payload.email:
+        if db.leads.find_one({"organization_id": org_id, "email": payload.email.lower(), "is_deleted": {"$ne": True}}):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A lead with this email already exists")
+
     now = utc_now()
     imported = 0
 
