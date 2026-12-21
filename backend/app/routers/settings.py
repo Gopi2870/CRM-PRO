@@ -62,3 +62,25 @@ def list_roles(current_user: dict = Depends(require_permission("org:read"))):
             for role, perms in ROLE_PERMISSIONS.items()
         ]
     }
+
+
+class ProviderConfigUpdate(BaseModel):
+    provider_type: str = "sandbox"  # sandbox, twilio, exotel
+    is_active: bool = True
+
+
+@router.put("/providers")
+def configure_telephony_provider(
+    payload: ProviderConfigUpdate,
+    current_user: dict = Depends(require_permission("settings:update")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    now = utc_now()
+    db.telephony_providers.update_one(
+        {"organization_id": org_id},
+        {"$set": {"provider_type": payload.provider_type, "is_active": payload.is_active, "updated_at": now}, "$setOnInsert": {"created_at": now}},
+        upsert=True,
+    )
+    log_audit(db, org_id, current_user["id"], "update_provider", "settings", org_id, {"provider_type": payload.provider_type})
+    return {"status": "updated", "provider_type": payload.provider_type, "is_active": payload.is_active}
