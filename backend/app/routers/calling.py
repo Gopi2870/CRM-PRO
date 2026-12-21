@@ -127,6 +127,20 @@ def list_calling_queue(
     return {"items": serialize_docs(docs), "total": len(docs)}
 
 
+@router.get("/outcomes")
+def get_call_outcomes(
+    current_user: dict = Depends(require_permission("calling:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    pipeline = [
+        {"$match": {"organization_id": org_id}},
+        {"$group": {"_id": "$outcome", "count": {"$sum": 1}}},
+    ]
+    rows = list(db.call_records.aggregate(pipeline))
+    return {"items": [{"outcome": r["_id"] or "Unknown", "count": r["count"]} for r in rows]}
+
+
 @router.get("/recordings")
 def list_recordings(
     current_user: dict = Depends(require_permission("recordings:read")),
