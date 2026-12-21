@@ -190,6 +190,18 @@ def list_discovery_sources(current_user: dict = Depends(require_permission("disc
     }
 
 
+@router.get("/stats")
+def get_discovery_stats(
+    current_user: dict = Depends(require_permission("discovery:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    total = db.business_records.count_documents({"organization_id": org_id})
+    verified = db.business_records.count_documents({"organization_id": org_id, "verification_status": "Verified"})
+    promoted = db.business_records.count_documents({"organization_id": org_id, "converted_to_lead": True})
+    return {"total": total, "verified": verified, "promoted": promoted}
+
+
 @router.get("/export/csv")
 def export_discovered_businesses_csv(
     current_user: dict = Depends(require_permission("discovery:read")),
