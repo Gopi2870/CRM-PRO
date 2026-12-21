@@ -84,3 +84,18 @@ def configure_telephony_provider(
     )
     log_audit(db, org_id, current_user["id"], "update_provider", "settings", org_id, {"provider_type": payload.provider_type})
     return {"status": "updated", "provider_type": payload.provider_type, "is_active": payload.is_active}
+
+
+@router.get("/export")
+def export_organization_summary(
+    current_user: dict = Depends(require_permission("org:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    return {
+        "organization_id": org_id,
+        "customers": db.customers.count_documents({"organization_id": org_id, "is_deleted": {"$ne": True}}),
+        "leads": db.leads.count_documents({"organization_id": org_id, "is_deleted": {"$ne": True}}),
+        "deals": db.deals.count_documents({"organization_id": org_id, "is_deleted": {"$ne": True}}),
+        "calls": db.call_records.count_documents({"organization_id": org_id}),
+    }
