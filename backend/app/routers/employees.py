@@ -20,6 +20,14 @@ class EmployeeUpdate(BaseModel):
     is_active: Optional[bool] = None
 
 
+@router.get("/performance")
+def get_employees_performance(
+    current_user: dict = Depends(require_permission("employees:read")),
+    db: Database = Depends(get_db),
+):
+    return list_employees(current_user=current_user, db=db)
+
+
 @router.get("")
 def list_employees(
     search: Optional[str] = None,
