@@ -10,12 +10,18 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setLoading(true);
+    setError('');
     api
       .get('/analytics/dashboard')
       .then((res) => setData(res.data))
-      .catch(() => setError('Failed to load dashboard metrics'))
+      .catch(() => setError('Failed to load dashboard metrics. Ensure the backend server is running on port 8000.'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
   if (loading) {
@@ -29,7 +35,14 @@ export const DashboardPage: React.FC = () => {
   }
 
   if (error || !data) {
-    return <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 text-sm">{error}</div>;
+    return (
+      <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 text-sm flex items-center justify-between">
+        <span>{error}</span>
+        <button onClick={loadDashboard} className="px-3 py-1 rounded bg-red-600 text-white text-xs font-medium">
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const { kpis, lead_sources, pipeline_stages, upcoming_tasks, recent_activities } = data;
