@@ -14,3 +14,5 @@
 | PR 75 | Milestone 75 Tracker Update | `feature/pr-075-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/75 | Merged |
 | PR 76–79 | Compliance Summary, AI Models, Integration Tests | `feature/pr-076..079` | https://github.com/Gopi2870/CRM-PRO/pull/76 to #79 | Merged |
 | PR 80 | Milestone 80 Tracker Update | `feature/pr-080-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/80 | Merged |
+| PR 81–82 | CHANGELOG.md & CONTRIBUTING.md | `feature/pr-081..082` | https://github.com/Gopi2870/CRM-PRO/pull/81 to #82 | Merged |
+| PR 83 | Final Tracker Update | `feature/pr-083-tracker` | https://github.com/Gopi2870/CRM-PRO/pull/83 | Merged |
