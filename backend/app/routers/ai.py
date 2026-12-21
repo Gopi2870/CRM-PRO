@@ -265,3 +265,24 @@ def ai_report_generator(
         "report": res["content"] or f"Executive Report ({payload.topic}): {customers} Customers, {leads} Leads, {deals} Deals.",
         "provider": res["provider"],
     }
+
+
+@router.post("/qualify-lead/{lead_id}")
+def ai_qualify_lead(
+    lead_id: str,
+    current_user: dict = Depends(require_permission("ai:use")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    lead = db.leads.find_one({"_id": parse_object_id(lead_id, "lead ID"), "organization_id": org_id})
+    if not lead:
+        return {"error": "Lead not found"}
+
+    score = lead.get("score", 0)
+    tier = "Hot" if score >= 70 else "Warm" if score >= 40 else "Cold"
+    return {
+        "lead_id": lead_id,
+        "qualification_tier": tier,
+        "score": score,
+        "recommended_action": "Schedule AI Discovery Call" if tier != "Cold" else "Enrich Contact Data",
+    }
