@@ -234,3 +234,35 @@ def webhook_recording_ready(payload: WebhookRecordingPayload, db: Database = Dep
         "created_at": now,
     })
     return {"status": "recording_saved"}
+
+
+class WebhookTranscriptPayload(BaseModel):
+    provider_event_id: str
+    call_id: str
+    text: str
+    language: str = "en-IN"
+
+
+@router.post("/webhooks/transcript")
+def webhook_transcript_ready(payload: WebhookTranscriptPayload, db: Database = Depends(get_db)):
+    if db.call_events.find_one({"provider_event_id": payload.provider_event_id}):
+        return {"status": "duplicate_ignored"}
+
+    call_oid = parse_object_id(payload.call_id, "call ID")
+    call = db.call_records.find_one({"_id": call_oid})
+    if not call:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Call record not found")
+
+    now = utc_now()
+    db.call_events.insert_one({
+        "provider_event_id": payload.provider_event_id,
+        "call_id": payload.call_id,
+        "event_type": "transcript",
+        "created_at": now,
+    })
+    db.call_transcripts.update_one(
+        {"organization_id": call["organization_id"], "call_id": payload.call_id},
+        {"$set": {"text": payload.text, "language": payload.language, "updated_at": now}, "$setOnInsert": {"created_at": now}},
+        upsert=True,
+    )
+    return {"status": "transcript_saved"}
