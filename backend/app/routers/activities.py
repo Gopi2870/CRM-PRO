@@ -21,6 +21,20 @@ class ActivityCreate(BaseModel):
     provider_status: Optional[str] = Field(default="logged")  # logged, draft, queued (never fake sent)
 
 
+@router.get("/summary")
+def get_activities_summary(
+    current_user: dict = Depends(require_permission("activities:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    pipeline = [
+        {"$match": {"organization_id": org_id}},
+        {"$group": {"_id": "$activity_type", "count": {"$sum": 1}}},
+    ]
+    rows = list(db.activities.aggregate(pipeline))
+    return {"items": [{"type": r["_id"] or "note", "count": r["count"]} for r in rows]}
+
+
 @router.get("")
 def list_activities(
     entity_type: Optional[str] = None,
