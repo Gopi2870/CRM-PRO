@@ -123,6 +123,41 @@ def list_recordings(
     return {"items": serialize_docs(docs)}
 
 
+class TranscriptCreate(BaseModel):
+    call_id: str
+    text: str = Field(..., min_length=1)
+    language: str = "en-IN"
+
+
+@router.post("/transcripts", status_code=status.HTTP_201_CREATED)
+def save_transcript(
+    payload: TranscriptCreate,
+    current_user: dict = Depends(require_permission("calling:create")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    now = utc_now()
+    db.call_transcripts.update_one(
+        {"organization_id": org_id, "call_id": payload.call_id},
+        {"$set": {"text": payload.text, "language": payload.language, "updated_at": now}, "$setOnInsert": {"created_at": now}},
+        upsert=True,
+    )
+    return {"status": "saved", "call_id": payload.call_id}
+
+
+@router.get("/{call_id}/transcript")
+def get_transcript(
+    call_id: str,
+    current_user: dict = Depends(require_permission("calling:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    doc = db.call_transcripts.find_one({"organization_id": org_id, "call_id": call_id})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transcript not found")
+    return serialize_doc(doc)
+
+
 @router.post("/webhooks/status")
 def webhook_call_status(payload: WebhookStatusPayload, db: Database = Depends(get_db)):
     # Idempotency check
