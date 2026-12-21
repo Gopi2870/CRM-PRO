@@ -6,6 +6,7 @@ from pymongo import DESCENDING
 from pymongo.database import Database
 
 from app.core.deps import get_db, require_permission
+from app.core.permissions import ROLE_PERMISSIONS
 from app.utils.helpers import log_audit, serialize_doc, serialize_docs, utc_now
 
 router = APIRouter(prefix="/settings", tags=["Settings & Administration"])
@@ -51,3 +52,13 @@ def get_audit_logs(
     org_id = current_user["organization_id"]
     docs = list(db.audit_logs.find({"organization_id": org_id}).sort("created_at", DESCENDING).limit(100))
     return {"items": serialize_docs(docs)}
+
+
+@router.get("/roles")
+def list_roles(current_user: dict = Depends(require_permission("org:read"))):
+    return {
+        "roles": [
+            {"role": role.value, "permissions": sorted(list(perms))}
+            for role, perms in ROLE_PERMISSIONS.items()
+        ]
+    }
