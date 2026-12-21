@@ -66,6 +66,16 @@ def health_check():
     return {"status": "healthy", "app": settings.APP_NAME, "env": settings.APP_ENV}
 
 
+@app.get("/health/ready", tags=["Health"])
+def readiness_check():
+    try:
+        db = get_database()
+        db.command("ping")
+        return {"status": "ready", "database": "connected"}
+    except Exception as exc:
+        return {"status": "degraded", "database": "unreachable", "detail": str(exc)}
+
+
 prefix = settings.API_V1_PREFIX
 app.include_router(auth.router, prefix=prefix)
 app.include_router(customers.router, prefix=prefix)
