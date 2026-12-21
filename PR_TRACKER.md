@@ -4,10 +4,9 @@
 |---|---|---|---|---|
 | Baseline | Initial repository baseline | `main` | Pushed to `main` (`1642353`) | Merged |
 | PR 01–10 | Phase 1: Core Foundation | `feature/pr-001..010` | https://github.com/Gopi2870/CRM-PRO/pull/1 to #10 | Merged |
-| PR 11–15 | Phase 2: Lead Management | `feature/pr-011..020` | https://github.com/Gopi2870/CRM-PRO/pull/11 to #15 | Merged |
-| PR 16–20 | Phase 3–5: Discovery, Calling, Campaigns, Tasks | `feature/pr-016..020` | https://github.com/Gopi2870/CRM-PRO/pull/16 to #20 | Merged |
-| PR 21–24 | Phase 6–9: Transcripts, Date Analytics, Providers | `feature/pr-021..024` | https://github.com/Gopi2870/CRM-PRO/pull/21 to #24 | Merged |
-| PR 25–30 | Phase 6–10: Recordings, Lead Assign, Analytics, Docs | `feature/pr-025..030` | https://github.com/Gopi2870/CRM-PRO/pull/25 to #30 | Merged |
-| PR 31–34 | CI/CD, Deployment, Settings UI, API Docs | `feature/pr-031..034` | https://github.com/Gopi2870/CRM-PRO/pull/31 to #34 | Merged |
-| PR 35–39 | Tracker, Transcript Webhook, Report Detail, AI Qualify | `feature/pr-035..039` | https://github.com/Gopi2870/CRM-PRO/pull/35 to #39 | Merged |
-| PR 40 | Milestone 40 Tracker & Progress Update | `feature/pr-040-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/40 | Merged |
+| PR 11–20 | Phase 2–4: Leads, Discovery, Calling, Campaigns | `feature/pr-011..020` | https://github.com/Gopi2870/CRM-PRO/pull/11 to #20 | Merged |
+| PR 21–30 | Phase 5–10: Transcripts, Analytics, Providers, Docs | `feature/pr-021..030` | https://github.com/Gopi2870/CRM-PRO/pull/21 to #30 | Merged |
+| PR 31–40 | CI/CD, Deployment, Settings UI, AI Qualify, Tracker | `feature/pr-031..040` | https://github.com/Gopi2870/CRM-PRO/pull/31 to #40 | Merged |
+| PR 41–50 | Follow-ups, Calling Queue, Discovery Sources, Campaign CRUD | `feature/pr-041..050` | https://github.com/Gopi2870/CRM-PRO/pull/41 to #50 | Merged |
+| PR 51–59 | Call Outcomes, Lead Sources, Overdue Tasks, Calling Stats, Reports Summary | `feature/pr-051..059` | https://github.com/Gopi2870/CRM-PRO/pull/51 to #59 | Merged |
+| PR 60 | Milestone 60 Tracker Update | `feature/pr-060-milestone` | https://github.com/Gopi2870/CRM-PRO/pull/60 | Merged |
