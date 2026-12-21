@@ -44,6 +44,14 @@ def ai_status(current_user: dict = Depends(require_permission("ai:use")), db: Da
     }
 
 
+@router.get("/usage")
+def ai_usage_summary(current_user: dict = Depends(require_permission("ai:use")), db: Database = Depends(get_db)):
+    org_id = current_user["organization_id"]
+    docs = list(db.ai_usage.find({"organization_id": org_id}, {"tokens_used": 1, "feature": 1}))
+    total_tokens = sum(d.get("tokens_used", 0) for d in docs)
+    return {"total_requests": len(docs), "total_tokens": total_tokens}
+
+
 @router.post("/assistant")
 def ai_business_assistant(
     payload: AssistantQuery,
