@@ -119,3 +119,31 @@ def get_campaign_stats(
         "completed": completed,
         "failed": failed,
     }
+
+
+@router.get("/{campaign_id}")
+def get_campaign(
+    campaign_id: str,
+    current_user: dict = Depends(require_permission("campaigns:read")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(campaign_id, "campaign ID")
+    doc = db.calling_campaigns.find_one({"_id": oid, "organization_id": org_id})
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Campaign not found")
+    return serialize_doc(doc)
+
+
+@router.delete("/{campaign_id}")
+def delete_campaign(
+    campaign_id: str,
+    current_user: dict = Depends(require_permission("campaigns:update")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(campaign_id, "campaign ID")
+    res = db.calling_campaigns.delete_one({"_id": oid, "organization_id": org_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Campaign not found")
+    return {"message": "Campaign deleted"}
