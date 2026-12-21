@@ -52,6 +52,15 @@ def ai_usage_summary(current_user: dict = Depends(require_permission("ai:use")),
     return {"total_requests": len(docs), "total_tokens": total_tokens}
 
 
+@router.get("/models")
+def list_ai_models(current_user: dict = Depends(require_permission("ai:use"))):
+    return {
+        "active_model": ai_provider.settings.GEMINI_MODEL,
+        "configured": ai_provider.is_configured,
+        "supported_models": ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-pro"],
+    }
+
+
 @router.post("/assistant")
 def ai_business_assistant(
     payload: AssistantQuery,
