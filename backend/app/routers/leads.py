@@ -314,6 +314,24 @@ def convert_lead(
     }
 
 
+@router.post("/{lead_id}/assign")
+def assign_lead(
+    lead_id: str,
+    assigned_to: str = Query(...),
+    current_user: dict = Depends(require_permission("leads:update")),
+    db: Database = Depends(get_db),
+):
+    org_id = current_user["organization_id"]
+    oid = parse_object_id(lead_id, "lead ID")
+    res = db.leads.update_one(
+        {"_id": oid, "organization_id": org_id, "is_deleted": {"$ne": True}},
+        {"$set": {"assigned_to": assigned_to, "updated_at": utc_now()}},
+    )
+    if res.matched_count == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lead not found")
+    return {"status": "assigned", "lead_id": lead_id, "assigned_to": assigned_to}
+
+
 @router.get("/{lead_id}/timeline")
 def get_lead_timeline(
     lead_id: str,
